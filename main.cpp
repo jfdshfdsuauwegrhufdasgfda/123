@@ -1,97 +1,188 @@
+
 #include <iostream>
+#include <limits>
+#include <cmath>
+#include <string>
 
 using namespace std;
 
-int main()
-{
-    // ==================================================
-    // ЗАВДАННЯ 1
-    // Дано відстань у кілометрах.
-    // Потрібно перевести її в метри та сантиметри.
-    // ==================================================
+const int MAX_N = 50;
 
-    cout << "===== ЗАВДАННЯ 1 =====" << endl;
+// Введення цілого числа з перевіркою діапазону.
+int input_int(const string& prompt, int min_value, int max_value) {
+    int value;
 
-    // Змінна для збереження відстані в кілометрах
-    double km;
+    while (true) {
+        cout << prompt;
+        cin >> value;
 
-    // Введення відстані від користувача
-    cout << "Введіть відстань у кілометрах: ";
-    cin >> km;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Помилка: потрібно ввести ціле число." << endl;
+        }
+        else if (value < min_value || value > max_value) {
+            cout << "Помилка: значення має бути в межах від "
+                 << min_value << " до " << max_value << "." << endl;
+        }
+        else {
+            return value;
+        }
+    }
+}
 
-    // Переведення кілометрів у метри
-    // 1 км = 1000 м
-    double meters = km * 1000;
+// Введення дійсного числа.
+double input_double(const string& prompt) {
+    double value;
 
-    // Переведення кілометрів у сантиметри
-    // 1 км = 100000 см
-    double centimeters = km * 100000;
+    while (true) {
+        cout << prompt;
+        cin >> value;
 
-    // Виведення результатів на екран
-    cout << "Відстань у метрах: " << meters << " м" << endl;
-    cout << "Відстань у сантиметрах: " << centimeters << " см" << endl;
+        if (cin.fail() || !isfinite(value)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Помилка: введіть скінченне дійсне число." << endl;
+        }
+        else {
+            return value;
+        }
+    }
+}
 
+// Введення масиву.
+void input_array(double arr[], int n) {
+    for (int i = 0; i < n; ++i) {
+        arr[i] = input_double(
+            "A[" + to_string(i + 1) + "] = "
+        );
+    }
+}
 
-    // ==================================================
-    // ЗАВДАННЯ 2
-    // Дано рівнобедрений трикутник із основою b
-    // та бічною стороною a.
-    // Потрібно знайти його периметр.
-    // ==================================================
+// Виведення масиву.
+void output_array(const double arr[], int n) {
+    for (int i = 0; i < n; ++i) {
+        cout << arr[i] << ' ';
+    }
+    cout << endl;
+}
+
+// Array14: спочатку елементи з парними номерами,
+// потім елементи з непарними номерами.
+void analyze_array14(const double arr[], int n) {
+    cout << "Елементи з парними номерами: ";
+
+    for (int i = 1; i < n; i += 2) {
+        cout << arr[i] << ' ';
+    }
+
+    cout << "\nЕлементи з непарними номерами: ";
+
+    for (int i = 0; i < n; i += 2) {
+        cout << arr[i] << ' ';
+    }
 
     cout << endl;
-    cout << "===== ЗАВДАННЯ 2 =====" << endl;
+}
 
-    // Змінні для збереження довжин сторін трикутника
-    double a, b;
+// Array85: циклічний зсув масиву вправо на K позицій.
+void cyclic_shift_right85(double arr[], int n, int k) {
+    double last[4];
 
-    // Введення довжини бічної сторони
-    cout << "Введіть довжину бічної сторони a: ";
-    cin >> a;
+    // Збереження останніх K елементів.
+    for (int i = 0; i < k; ++i) {
+        last[i] = arr[n - k + i];
+    }
 
-    // Введення довжини основи
-    cout << "Введіть довжину основи b: ";
-    cin >> b;
+    // Зсув елементів вправо.
+    for (int i = n - 1; i >= k; --i) {
+        arr[i] = arr[i - k];
+    }
 
-    // Формула периметра рівнобедреного трикутника:
-    // P = a + a + b
-    // або P = 2 * a + b
-    double perimeter = 2 * a + b;
+    // Перенесення збережених елементів на початок.
+    for (int i = 0; i < k; ++i) {
+        arr[i] = last[i];
+    }
+}
 
-    // Виведення периметра
-    cout << "Периметр трикутника: " << perimeter << endl;
+// Завдання 1: Array14.
+void task1() {
+    double arr[MAX_N];
 
+    int n = input_int(
+        "Введіть розмір масиву N (2..50): ",
+        2, MAX_N
+    );
 
-    // ==================================================
-    // ЗАВДАННЯ 3
-    // Розв'язати лінійне рівняння Ax + B = 0.
-    // За умовою коефіцієнт A не дорівнює 0.
-    // ==================================================
+    input_array(arr, n);
 
-    cout << endl;
-    cout << "===== ЗАВДАННЯ 3 =====" << endl;
+    cout << "Початковий масив: ";
+    output_array(arr, n);
 
-    // Змінні для коефіцієнтів рівняння та його розв'язку
-    double A, B, x;
+    analyze_array14(arr, n);
+}
 
-    // Введення коефіцієнта A
-    cout << "Введіть коефіцієнт A (A не дорівнює 0): ";
-    cin >> A;
+// Завдання 2: Array85.
+void task2() {
+    double arr[MAX_N];
 
-    // Введення коефіцієнта B
-    cout << "Введіть коефіцієнт B: ";
-    cin >> B;
+    int n = input_int(
+        "Введіть розмір масиву N (2..50): ",
+        2, MAX_N
+    );
 
-    // Розв'язання рівняння Ax + B = 0.
-    // Переносимо B в праву частину:
-    // Ax = -B
-    // Ділимо обидві частини на A:
-    // x = -B / A
-    x = -B / A;
+    input_array(arr, n);
 
-    // Виведення знайденого значення x
-    cout << "Розв'язок рівняння: x = " << x << endl;
+    int max_k = 4;
 
-    // Завершення роботи програми
+    if (n - 1 < max_k) {
+        max_k = n - 1;
+    }
+
+    int k = input_int(
+        "Введіть кількість позицій зсуву K (1..4, K<N): ",
+        1, max_k
+    );
+
+    cout << "Початковий масив: ";
+    output_array(arr, n);
+
+    cyclic_shift_right85(arr, n, k);
+
+    cout << "Масив після циклічного зсуву вправо на "
+         << k << ": ";
+
+    output_array(arr, n);
+}
+
+// Головна програма з меню.
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== ЛАБОРАТОРНА РОБОТА №6 =====\n";
+        cout << "1 - Завдання Array14\n";
+        cout << "2 - Завдання Array85\n";
+        cout << "0 - Вихід\n";
+
+        choice = input_int("Ваш вибір: ", 0, 2);
+
+        switch (choice) {
+            case 1:
+                task1();
+                break;
+
+            case 2:
+                task2();
+                break;
+
+            case 0:
+                cout << "Завершення програми." << endl;
+                break;
+        }
+
+    } while (choice != 0);
+
     return 0;
 }
+
